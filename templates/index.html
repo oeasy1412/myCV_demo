@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时摄像识别系统</title>
+    <!-- 内联Bootstrap CSS -->
+    <style>
+        :root {
+            --bs-blue: #0d6efd;
+            --bs-indigo: #6610f2;
+            --bs-purple: #6f42c1;
+            --bs-pink: #d63384;
+            --bs-red: #dc3545;
+            --bs-orange: #fd7e14;
+            --bs-yellow: #ffc107;
+            --bs-green: #198754;
+            --bs-teal: #20c997;
+            --bs-cyan: #0dcaf0;
+            --bs-white: #fff;
+            --bs-gray: #6c757d;
+            --bs-gray-dark: #343a40;
+            --bs-primary: #0d6efd;
+            --bs-secondary: #6c757d;
+            --bs-success: #198754;
+            --bs-info: #0dcaf0;
+            --bs-warning: #ffc107;
+            --bs-danger: #dc3545;
+            --bs-light: #f8f9fa;
+            --bs-dark: #212529;
+            --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            --bs-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --bs-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            :root {
+                scroll-behavior: smooth;
+            }
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--bs-font-sans-serif);
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.5;
+            color: #212529;
+            background-color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: calc(1.375rem + 1.5vw);
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            padding-right: var(--bs-gutter-x, 0.75rem);
+            padding-left: var(--bs-gutter-x, 0.75rem);
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+        @media (min-width: 576px) {
+            .container {
+                max-width: 540px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 720px;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .container {
+                max-width: 960px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1140px;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1320px;
+            }
+        }
+
+        .video-container {
+            overflow: hidden;
+        }
+
+        .row {
+            --bs-gutter-x: 1.5rem;
+            --bs-gutter-y: 0;
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: calc(-1 * var(--bs-gutter-y));
+            margin-right: calc(-0.5 * var(--bs-gutter-x));
+            margin-left: calc(-0.5 * var(--bs-gutter-x));
+            align-items: stretch;
+        }
+
+        .row>* {
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 100%;
+            padding-right: calc(var(--bs-gutter-x) * 0.5);
+            padding-left: calc(var(--bs-gutter-x) * 0.5);
+            margin-top: var(--bs-gutter-y);
+        }
+
+        .col-lg-6 {
+            flex: 0 0 auto;
+            width: 50%;
+        }
+
+        @media (min-width: 992px) {
+            .col-lg-6 {
+                flex: 0 0 auto;
+                width: 50%;
+            }
+        }
+
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            word-wrap: break-word;
+            background-color: #fff;
+            background-clip: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.125);
+        }
+
+        .card-header {
+            padding: 0.5rem 1rem;
+            margin-bottom: 0;
+            background-color: rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+        }
+
+        .card-body {
+            flex: 1 1 auto;
+            padding: 1rem 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            vertical-align: middle;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 1rem;
+            border-radius: 0.25rem;
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .btn-success {
+            color: #fff;
+            background-color: #39C8BB;
+            border-color: #39C8BB;
+        }
+
+        .btn-danger {
+            color: #fff;
+            background-color: #EE0000;
+            border-color: #EE0000;
+        }
+
+        .btn-info {
+            color: #fff;
+            background-color: #66CCFF;
+            border-color: #66CCFF;
+        }
+
+        .btn-warning {
+            color: #000;
+            background-color: #FFFF00;
+            border-color: #FFFF00;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .py-5 {
+            padding-top: 3rem !important;
+            padding-bottom: 3rem !important;
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem !important;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem !important;
+        }
+
+        .mt-4 {
+            margin-top: 1.5rem !important;
+        }
+
+        .mb-4 {
+            margin-bottom: 1.5rem !important;
+        }
+
+        .small {
+            font-size: 0.875em;
+        }
+
+        .text-muted {
+            color: #6c757d !important;
+        }
+
+        .progress {
+            display: flex;
+            height: 1rem;
+            overflow: hidden;
+            font-size: 0.75rem;
+            background-color: #e9ecef;
+            border-radius: 0.25rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+            white-space: nowrap;
+            transition: width 0.6s ease;
+        }
+
+        .spinner-border {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            vertical-align: text-bottom;
+            border: 0.25em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner-border 0.75s linear infinite;
+        }
+
+        @keyframes spinner-border {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+    <style>
+        /* 自定义样式 */
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin-top: 20px;
+        }
+
+        .vertical-stack {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card-header {
+            background-color: #66CCFF;
+            color: white;
+            font-weight: bold;
+            border-radius: 15px 15px 0 0;
+            padding: 12px 20px;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #222;
+            min-height: 450px;
+            object-fit: contain;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            flex: 1;
+            min-width: 200px;
+            font-weight: bold;
+            padding: 12px;
+            font-size: 18px;
+        }
+
+        .result-box {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            min-height: 300px;
+        }
+
+        .prediction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .prediction:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #e9ecef;
+        }
+
+        .prediction .name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .prediction .confidence {
+            font-size: 1rem;
+            font-weight: 500;
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .stat-rank {
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: #3498db;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 12px;
+        }
+
+        .screenshot-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .screenshot {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .screenshot:hover {
+            transform: scale(1.05);
+        }
+
+        .stats-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .stats-title i {
+            margin-right: 10px;
+        }
+
+        button:disabled {
+            background-color: #999999;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 992px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .control-btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="text-center mt-4 mb-4">
+            <i class="fas fa-camera"></i> 实时识别系统
+        </h1>
+        <div class="row align-items-stretch">
+            <div class="col-lg-6 d-flex flex-column">
+                <!-- 视频流容器 -->
+                <div class="video-container">
+                    <img id="videoFeed" src="/video_feed" alt="实时视频流">
+                </div>
+
+                <!-- 控制按钮区域 -->
+                <div class="control-panel">
+                    <button id="startBtn" class="btn btn-success control-btn">
+                        <i class="fas fa-play"></i> 开始处理
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger control-btn">
+                        <i class="fas fa-stop"></i> 停止处理
+                    </button>
+                    <button id="captureBtn" class="btn btn-info control-btn">
+                        <i class="fas fa-camera"></i> 截图
+                    </button>
+                    <button id="statsBtn" class="btn btn-warning control-btn">
+                        <i class="fas fa-chart-bar"></i> 更新统计
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-lg-6 vertical-stack">
+                <!-- 上侧：识别结果 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-brain"></i> 实时识别结果
+                    </div>
+                    <div class="card-body result-box" id="resultsContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-info-circle fa-3x text-secondary mb-3"></i>
+                            <p>识别系统未启动</p>
+                            <p class="small text-muted">点击"开始处理"按钮启动角色识别</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下侧：统计数据 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i> 识别统计数据
+                    </div>
+                    <div class="card-body">
+                        <!-- 角色统计 -->
+                        <div class="mb-4">
+                            <div class="stats-title">
+                                <i class="fas fa-user"></i> 角色识别排名
+                            </div>
+                            <div class="stats-container" id="charStats">
+                                <div class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                    <p class="mt-2">正在加载统计数据...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 地区统计 -->
+                        <div>
+                            <div class="stats-title">
+                                <i class="fas fa-globe-asia"></i> 地区统计排名
+                            </div>
+                            <div class="stats-container" id="regionStats">
+                                <div class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                    <p class="mt-2">正在加载统计数据...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 截图预览区 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="fas fa-image"></i> 已保存截图
+            </div>
+            <div class="card-body">
+                <div class="screenshot-container" id="screenshotsContainer">
+                    <div class="text-center py-4">
+                        <i class="fas fa-images fa-2x text-secondary mb-3"></i>
+                        <p>暂无截图</p>
+                        <p class="small text-muted">点击"截图"按钮保存当前画面</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 引入 Socket.IO 客户端库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.0/socket.io.js"></script>
+    <!-- 本地化jQuery脚本 -->
+    <script>
+        // 简化的jQuery核心功能
+        const $ = {
+            ready(fn) {
+                if (document.readyState !== 'loading') {
+                    fn();
+                } else {
+                    document.addEventListener('DOMContentLoaded', fn);
+                }
+            },
+            get(url) {
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url);
+                    xhr.onload = () => {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            resolve(JSON.parse(xhr.responseText));
+                        } else {
+                            reject(new Error(xhr.statusText));
+                        }
+                    };
+                    xhr.onerror = () => reject(new Error('Network error'));
+                    xhr.send();
+                });
+            },
+            post(url, data) {
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', url);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    xhr.onload = () => {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            resolve(JSON.parse(xhr.responseText));
+                        } else {
+                            reject(new Error(xhr.statusText));
+                        }
+                    };
+                    xhr.onerror = () => reject(new Error('Network error'));
+                    xhr.send(JSON.stringify(data));
+                });
+            },
+            // 简化版选择器
+            $: function (selector) {
+                return document.querySelector(selector);
+            },
+            $$: function (selector) {
+                return document.querySelectorAll(selector);
+            }
+        };
+
+        // 全局变量
+        let socket = null;
+        let nameMapping = {};
+        let cameraWidth = 640;
+        let cameraHeight = 480;
+        let resultsData = {};
+
+        $.ready(() => {
+            // 初始化WebSocket连接
+            initWebSocket();
+            // 获取摄像头信息
+            getCameraInfo();
+            // 获取名称映射
+            getNameMapping();
+            // 获取初始统计信息
+            getStats();
+            // 按钮事件绑定
+            document.getElementById('startBtn').addEventListener('click', startProcessing);
+            document.getElementById('stopBtn').addEventListener('click', stopProcessing);
+            document.getElementById('captureBtn').addEventListener('click', captureImage);
+            document.getElementById('statsBtn').addEventListener('click', updateStats);
+        });
+        // 初始化WebSocket连接
+        function initWebSocket() {
+            const socket = io();
+            socket.on('connect', () => {
+                console.log('Socket.IO连接已建立');
+            });
+            socket.on('disconnect', () => {
+                console.log('Socket.IO连接已断开');
+            });
+            // 接收推理结果
+            socket.on('inference_result', (data) => {
+                displayResults(data.top5);
+                console.log('推理结果:', data.top5);
+                resultsData = data.top5[0]; // 保存最佳结果用于更新统计
+            });
+            // 接收图片保存通知
+            socket.on('image_saved', (data) => {
+                addScreenshot(data.filename);
+            });
+        }
+
+        // 获取摄像头信息
+        function getCameraInfo() {
+            $.get("/api/camera_info")
+                .then((data) => {
+                    cameraWidth = data.width;
+                    cameraHeight = data.height;
+                    document.getElementById('stopBtn').disabled = true;
+                })
+                .catch(() => {
+                    console.error("获取摄像头信息失败");
+                });
+        }
+
+        // 获取名称映射
+        function getNameMapping() {
+            $.get("/api/name_mapping")
+                .then((data) => {
+                    nameMapping = data;
+                })
+                .catch(() => {
+                    console.error("获取名称映射失败");
+                });
+        }
+
+        // 开始处理
+        function startProcessing() {
+            $.post("/api/startProcessing", {})
+                .then(() => {
+                    document.getElementById('startBtn').disabled = true;
+                    document.getElementById('stopBtn').disabled = false;
+                })
+                .catch(() => {
+                    alert("启动处理失败");
+                });
+        }
+
+        // 停止处理
+        function stopProcessing() {
+            $.post("/api/stopProcessing", {})
+                .then(() => {
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                    document.getElementById('resultsContainer').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-info-circle fa-3x text-secondary mb-3"></i>
+                            <p>识别系统已停止</p>
+                            <p class="small text-muted">点击"开始处理"按钮重新启动</p>
+                        </div>
+                    `;
+                })
+                .catch(() => {
+                    alert("停止处理失败");
+                });
+        }
+
+        // 显示识别结果
+        function displayResults(results) {
+            let html = '';
+            results.forEach((item, index) => {
+                const container = document.getElementById('resultsContainer');
+                const cnName = nameMapping[item.className] || item.className;
+                const percentage = (item.probability * 100).toFixed(1);
+                const barWidth = percentage + '%';
+                html += `
+                <div class="prediction">
+                    <div>
+                        <div class="name">${cnName}</div>
+                        <div class="small text-muted">${item.className}</div>
+                    </div>
+                    <div>
+                        <div class="confidence">${percentage}%</div>
+                    </div>
+                </div>
+                <div class="progress mt-1 mb-3" style="height: 8px;">
+                    <div class="progress-bar" 
+                         role="progressbar" 
+                         style="width: ${barWidth}; background-color: ${getColorForIndex(index)}" 
+                         aria-valuenow="${percentage}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100"></div>
+                </div>
+                `;
+                container.innerHTML = html;
+            });
+
+        }
+
+        // 获取颜色 (基于排名)
+        function getColorForIndex(index) {
+            const colors = [
+                "#EE0000", // 红色
+                "#66CCFF", // 蓝色
+                "#39C8BB", // 青色
+                "#9999FF", // 紫色
+                "#FFFF00", // 黄色
+            ];
+            return colors[index] || "#CCCCCC";
+        }
+
+        // 截图功能
+        function captureImage() {
+            // 创建canvas元素
+            const canvas = document.createElement('canvas');
+            canvas.width = cameraWidth;
+            canvas.height = cameraHeight;
+            const ctx = canvas.getContext('2d');
+            const video = document.getElementById('videoFeed');
+            // 绘制视频帧到canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            // 将canvas内容转为Base64字符串
+            const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+            // 发送到服务器保存
+            $.post("/api/save_image", { image: dataURL })
+                .then((response) => {
+                    console.log("截图保存成功:", response.filename);
+                })
+                .catch(() => {
+                    alert("截图保存失败");
+                });
+        }
+
+        // 添加截图到预览区
+        function addScreenshot(filename) {
+            const container = document.getElementById('screenshotsContainer');
+            // 如果目前显示的是"暂无截图"消息，则清除它
+            if (container.querySelector('.text-center')) {
+                container.innerHTML = '';
+            }
+            const newScreenshot = `
+                <img src="/saved_images/${filename}" 
+                     class="screenshot" 
+                     alt="截图 ${filename}"
+                     title="点击查看大图"
+                     onclick="showScreenshot('${filename}')">
+            `;
+            // 限制只显示最近10张截图
+            const screenshots = container.querySelectorAll('img');
+            if (screenshots.length >= 10) {
+                container.removeChild(screenshots[screenshots.length - 1]);
+            }
+            container.innerHTML = newScreenshot + container.innerHTML;
+        }
+        // 显示大图
+        window.showScreenshot = function (filename) {
+            const imageUrl = `/saved_images/${filename}`;
+            window.open(imageUrl, '_blank');
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            // 如果有识别结果，使用结果更新统计
+            if (resultsData && resultsData.classNameCN) {
+                const character = resultsData.className;
+                // 这里可以根据其他逻辑或位置信息设置region
+                const region = "CN"; // 示例
+                $.post("/api/update_stats", {
+                    character: character,
+                    region: region
+                })
+                    .then(() => {
+                        getStats(); // 刷新统计信息
+                    })
+                    .catch(() => {
+                        alert("更新统计失败");
+                    });
+            } else {
+                alert("没有可用的识别结果来更新统计");
+            }
+        }
+
+        // 获取统计数据
+        function getStats() {
+            $.get("/api/get_stats")
+                .then((data) => {
+                    displayStats(data);
+                })
+                .catch(() => {
+                    console.error("获取统计信息失败");
+                });
+        }
+
+        // 显示统计信息
+        function displayStats(stats) {
+            // 显示角色统计
+            const charContainer = document.getElementById('charStats');
+            let charHtml = '';
+            stats.characters.forEach((stat, index) => {
+                const cnName = nameMapping[stat.name] || stat.name;
+                charHtml += `
+                <div class="stat-item">
+                    <div class="stat-rank">${index + 1}</div>
+                    <div>
+                        <div class="fw-bold">${cnName}</div>
+                        <div class="small text-muted">${stat.name}</div>
+                    </div>
+                    <div class="ms-auto fw-bold">${stat.count}</div>
+                </div>
+                `;
+            });
+            if (stats.characters.length === 0) {
+                charHtml = '<div class="text-center py-3 text-muted">暂无角色统计数据</div>';
+            }
+            charContainer.innerHTML = charHtml;
+            // 显示地域统计
+            const regionContainer = document.getElementById('regionStats');
+            let regionHtml = '';
+            stats.regions.forEach((stat, index) => {
+                regionHtml += `
+                <div class="stat-item">
+                    <div class="stat-rank">${index + 1}</div>
+                    <div>
+                        <div class="fw-bold">${stat.name}</div>
+                    </div>
+                    <div class="ms-auto fw-bold">${stat.count}</div>
+                </div>
+                `;
+            });
+            if (stats.regions.length === 0) {
+                regionHtml = '<div class="text-center py-3 text-muted">暂无地域统计数据</div>';
+            }
+            regionContainer.innerHTML = regionHtml;
+        }
+    </script>
+</body>
+
+</html>

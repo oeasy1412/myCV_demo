@@ -1,0 +1,9 @@
+# Python packages installed via pip (from environment.yml)
+flask==3.1.2
+flask-socketio==5.5.1
+flask-sqlalchemy==3.1.1
+ipython==9.4.0
+torch==2.4.1
+torch-directml==0.2.5.dev240914
+torchvision==0.19.1
+ultralytics==8.3.182
